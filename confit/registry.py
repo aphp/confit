@@ -183,7 +183,7 @@ def validate_arguments(
     config: Dict = None,
     invoker: Optional[Callable[[Callable, Dict[str, Any]], Any]] = None,
     registry: Any = None,
-) -> Draftable[P, R]: ...
+) -> Draftable[R, P]: ...
 
 
 @overload
@@ -192,7 +192,7 @@ def validate_arguments(
     config: Dict = None,
     invoker: Optional[Callable[[Callable, Dict[str, Any]], Any]] = None,
     registry: Any = None,
-) -> Callable[[Callable[P, R]], Draftable[P, R]]: ...
+) -> Callable[[Callable[P, R]], Draftable[R, P]]: ...
 
 
 def validate_arguments(
@@ -201,7 +201,7 @@ def validate_arguments(
     config: Dict = None,
     invoker: Optional[Callable[[Callable, Dict[str, Any]], Any]] = None,
     registry: Any = None,
-) -> Callable[[Callable[P, R]], Draftable[P, R]]:
+) -> Callable[[Callable[P, R]], Draftable[R, P]]:
     """
     Validate function or constructor arguments and support deferred calls with draft
 
@@ -218,7 +218,7 @@ def validate_arguments(
 
     Returns
     -------
-    Callable[[Callable[P, R]], Draftable[P, R]]:
+    Callable[[Callable[P, R]], Draftable[R, P]]:
     """
     config = {**(config or {}), "arbitrary_types_allowed": True}
 
@@ -359,7 +359,7 @@ class Registry(catalogue.Registry):
             Config._store_resolved(resolved, params_to_save)
             return resolved
 
-        def wrap_and_register(fn: Callable[P, R]) -> Draftable[P, R]:
+        def wrap_and_register(fn: Callable[P, R]) -> Draftable[R, P]:
             init = fn.__init__ if isinstance(fn, type) else fn
             # A class that keeps `object.__init__` takes no arguments, so there is
             # nothing to check

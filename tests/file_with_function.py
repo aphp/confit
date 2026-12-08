@@ -1,6 +1,6 @@
 import torch
 
-from confit import Registry
+from confit import Registry, validate_arguments
 
 
 class registry:
@@ -22,6 +22,16 @@ def get_len(*, string: str) -> torch.Tensor:
     torch.Tensor
         Length of the string.
     """
+    return torch.tensor([len(string)])
+
+
+@validate_arguments
+def get_validated_len(*, string: str) -> torch.Tensor:
+    return torch.tensor([len(string)])
+
+
+@validate_arguments(registry=registry)
+def get_validated_len_with_registry(*, string: str) -> torch.Tensor:
     return torch.tensor([len(string)])
 
 

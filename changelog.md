@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.13.1 (2026-12-08)
 
 - IDEs and tools that use jedi now see the return type of a function decorated with `@validate_arguments`, e.g. completion works after `edsnlp.data.from_iterable(...).` and mkdocs-eds links the methods called on its result. Before, they found nothing after such a call, because `validate_arguments` gave the two type parameters of `Draftable` in the wrong order.
 

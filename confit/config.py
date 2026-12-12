@@ -133,8 +133,9 @@ class Config(dict):
         class ConfitYamlLoader(yaml.SafeLoader):
             def construct_object(self, x, deep=False):
                 if isinstance(x, yaml.ScalarNode):
+                    # YAML already decoded quoted strings, so we keep them as is
                     if x.style == '"' or x.style == "'":
-                        return loads(x.style + x.value + x.style)
+                        return x.value
                     return loads(x.value)
                 return super().construct_object(x, deep)
 

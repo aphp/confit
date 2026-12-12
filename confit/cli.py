@@ -44,14 +44,14 @@ def parse_overrides(args: List[str]) -> Dict[str, Any]:
     Returns
     -------
     Dict[str, Any]
-        The parsed overrides as a dictionary
+        The parsed overrides as a dictionary, keys keep their dashes
     """
     result = {}
     while args:
         opt = args.pop(0)
         err = f"Invalid config override '{opt}'"
         if opt.startswith("--"):
-            opt = opt.replace("--", "")
+            opt = opt[2:]
             if "=" in opt:
                 opt, value = opt.split("=", 1)
             else:
@@ -59,7 +59,6 @@ def parse_overrides(args: List[str]) -> Dict[str, Any]:
                     value = "true"
                 else:
                     value = args.pop(0)
-            opt = opt.replace("-", "_")
             result[opt] = loads(value)
         else:
             print(f"{err}: doesn't support shorthands")
@@ -295,7 +294,8 @@ class Cli:
         return self.get_typer_cli().info
 
     def __call__(self, args: Optional[List[str]] = None):
-        return self.main(args=args)
+        # Console scripts run `sys.exit(app())`, so we return None to exit with 0
+        self.main(args=args)
 
     # Script entry points call this to handle argv.
     # It either prints help or executes the selected command.
@@ -374,12 +374,12 @@ class Cli:
 
         parameters = inspect.signature(fn).parameters
         for key, value in parse_overrides(overrides).items():
-            if "." not in key:
-                parts = (name, key)
-            else:
-                parts = key.split(".")
-                if parts[0] in parameters and parts[0] not in config:
-                    parts = (name, *parts)
+            # A dash stands for an underscore, except in a section name of the config
+            section, *rest = key.split(".")
+            parts = [section if section in config else section.replace("-", "_")]
+            parts += [part.replace("-", "_") for part in rest]
+            if len(parts) == 1 or (parts[0] in parameters and parts[0] not in config):
+                parts = [name, *parts]
             current = config
             if parts[0] not in current:
                 raise Exception(f"{key} does not match any existing section in config")

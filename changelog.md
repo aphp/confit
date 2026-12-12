@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Keep the `--` inside override values, eg `--command='["run.sh", "--seed=1"]'` used to give `["run.sh", "seed=1"]`
+- Allow overriding a section with a dash in its name, eg `--prepare-data.output_dir=x`
+- Exit with code 0 when a command returns a value, since `Cli.__call__` now returns None (`Cli.main` still returns the value)
+- Read quoted YAML strings as standard YAML, eg `"\n"` is a newline and `'\n'` a backslash and a `n`
+
 ## v0.13.1 (2026-12-08)
 
 - IDEs and tools that use jedi now see the return type of a function decorated with `@validate_arguments`, e.g. completion works after `edsnlp.data.from_iterable(...).` and mkdocs-eds links the methods called on its result. Before, they found nothing after such a call, because `validate_arguments` gave the two type parameters of `Draftable` in the wrong order.

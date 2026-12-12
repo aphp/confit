@@ -13,6 +13,7 @@ import pytest
 from pydantic import Field
 
 from confit import Cli, Config, Registry
+from confit.cli import parse_overrides
 from confit.registry import (
     RegistryCollection,
     VisibleDeprecationWarning,
@@ -167,12 +168,53 @@ def test_cli_call_delegates_to_main():
     @call_app.command(name="script")
     def call_command():
         print("called")
+        return {"f1": 0.9}
 
     stdout = io.StringIO()
     with redirect_stdout(stdout):
-        call_app([])
+        assert call_app.main([]) == {"f1": 0.9}
+        assert call_app([]) is None
 
-    assert stdout.getvalue() == "called\n"
+    assert stdout.getvalue() == "called\ncalled\n"
+
+
+def test_parse_overrides_keeps_values_intact():
+    overrides = parse_overrides(
+        [
+            '--command=["run.sh", "--vars.seed=42"]',
+            "--flag",
+            "--prepare-data.output_dir",
+            "a--b",
+        ]
+    )
+    assert overrides == {
+        "command": ["run.sh", "--vars.seed=42"],
+        "flag": True,
+        "prepare-data.output_dir": "a--b",
+    }
+
+
+dash_app = Cli(pretty_exceptions_show_locals=False)
+
+
+@dash_app.command(name="prepare-data")
+def prepare_data(output_dir: str, max_size: int = 1):
+    print("Output:", output_dir, max_size)
+
+
+def test_cli_override_dashed_section(tmp_path):
+    (tmp_path / "config.yml").write_text("prepare-data:\n    output_dir: a\n")
+    result = runner.invoke(
+        dash_app,
+        [
+            "--config",
+            str(tmp_path / "config.yml"),
+            "--prepare-data.output_dir=b",
+            "--max-size=3",
+        ],
+    )
+    assert result.exit_code == 0, result_text(result)
+    assert result.stdout == "Output: b 3\n"
 
 
 def test_cli_explicit_command_in_multi_command_app():

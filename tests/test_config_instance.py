@@ -828,6 +828,30 @@ string = "\\tok\\nok"
 
 """
     )
+    assert Config.from_yaml_str(config.to_yaml_str()) == config
+
+
+def test_yaml_quoted_strings():
+    config = Config.from_yaml_str(
+        r"""
+section:
+    double: "\n"
+    double_path: "C:\\new"
+    single_path: 'C:\new'
+    single_quote: 'it''s'
+"""
+    )
+    expected = {
+        "double": "\n",
+        "double_path": "C:\\new",
+        "single_path": "C:\\new",
+        "single_quote": "it's",
+    }
+    assert config["section"] == expected
+    assert config.resolve()["section"] == expected
+
+    config = Config({"section": {"string": 'say "hi" C:\\new'}})
+    assert Config.from_yaml_str(config.to_yaml_str()) == config
 
 
 def test_null_reference():

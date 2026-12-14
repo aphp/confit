@@ -2,8 +2,8 @@ Name                          Stmts   Miss   Cover   Missing
 ------------------------------------------------------------
 confit/__init__.py                6      0 100.00%
 confit/_version.py               16      0 100.00%
-confit/cli.py                   352      0 100.00%
-confit/config.py                329      8  97.57%   147, 153, 417, 457, 543, 584, 622, 673
+confit/cli.py                   351      0 100.00%
+confit/config.py                329      8  97.57%   148, 154, 418, 458, 544, 585, 623, 674
 confit/draft.py                  63      0 100.00%
 confit/errors.py                117      0 100.00%
 confit/registry.py              188      4  97.87%   407, 433, 435, 442
@@ -15,4 +15,4 @@ confit/utils/random.py           38      0 100.00%
 confit/utils/settings.py         11      2  81.82%   11-12
 confit/utils/xjson.py           120      0 100.00%
 ------------------------------------------------------------
-TOTAL                          1316     14  98.94%
+TOTAL                          1315     14  98.94%

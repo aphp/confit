@@ -206,7 +206,8 @@ class Config(dict):
         back to their original catalogue + params form
 
         Objects can set `__confit_serialization_origin__` to `"first"` to use
-        their first recorded origin instead of the latest origin
+        their first recorded origin instead of the latest origin, ie the call to
+        their own constructor rather than to a function that returned them
 
         We try to preserve referential equalities between non dict/list/tuple
         objects by serializing subsequent references to the same object as references
@@ -630,7 +631,12 @@ class Config(dict):
         return copy
 
     @classmethod
-    def _store_resolved(cls, resolved: Any, config: Dict[str, Any]):
+    def _store_resolved(
+        cls,
+        resolved: Any,
+        config: Dict[str, Any],
+        is_constructor: bool = False,
+    ):
         """
         Adds a resolved object and its origin to the serialization mappings
         for later retrieval during serialization
@@ -640,10 +646,21 @@ class Config(dict):
         ----------
         resolved: Any
         config: Config
+        is_constructor: bool
+            Whether the config comes from a call to the constructor of a class
         """
         try:
             RESOLVED_TO_CONFIG[resolved] = config
             origins = RESOLVED_TO_CONFIGS.setdefault(resolved, [])
+            name = {k: v for k, v in config.items() if k.startswith("@")}
+            if is_constructor:
+                # Parent constructors called via super().__init__ are recorded before
+                # this one, so we drop them
+                origins.clear()
+            elif name and origins and name.items() <= origins[-1].items():
+                # Config.resolve records the same call again, so we only keep its
+                # version, which has the params in the user's order
+                origins.pop()
             origins.append(config)
         except TypeError:
             pass

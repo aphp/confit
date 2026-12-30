@@ -37,6 +37,63 @@ def test_serialization_origin_selection():
     assert Config.serialize(first) == {"origin": "constructor"}
 
 
+@registry.factory.register("parent")
+class Parent:
+    __confit_serialization_origin__ = "first"
+
+    def __init__(self, size: int = 1, mode: str = "a"):
+        pass
+
+
+@registry.factory.register("child")
+class Child(Parent):
+    def __init__(self, question: str):
+        super().__init__(size=2)
+
+
+class UnregisteredChild(Parent):
+    def __init__(self):
+        super().__init__(size=2)
+
+
+@registry.factory.register("load-child")
+def load_child(path: str):
+    return Child(question=path)
+
+
+@pytest.mark.parametrize(
+    "build,expected",
+    [
+        (lambda: Child(question="x"), {"@factory": "child", "question": "x"}),
+        (lambda: load_child(path="x"), {"@factory": "child", "question": "x"}),
+        (UnregisteredChild, {"@factory": "parent", "size": 2}),
+    ],
+    ids=["inheritance", "nested-call", "unregistered-child"],
+)
+def test_first_origin_is_own_constructor(build, expected):
+    assert Config.serialize(build()) == expected
+
+
+@pytest.mark.parametrize(
+    "cfg,expected",
+    [
+        (
+            {"@factory": "parent", "mode": "b", "size": 3},
+            {"@factory": "parent", "mode": "b", "size": 3},
+        ),
+        (
+            {"@factory": "load-child", "path": "x"},
+            {"@factory": "child", "question": "x"},
+        ),
+    ],
+    ids=["constructor", "nested-call"],
+)
+def test_first_origin_after_resolve(cfg, expected):
+    resolved = Config(model=cfg).resolve(registry=registry)["model"]
+    # Compare as lists to check the order of the params too
+    assert list(Config.serialize(resolved).items()) == list(expected.items())
+
+
 @registry.factory.register("submodel")
 class SubModel:
     def __init__(self, value: float, desc: str = ""):

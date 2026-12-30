@@ -6,6 +6,8 @@
 - Allow overriding a section with a dash in its name, eg `--prepare-data.output_dir=x`
 - Exit with code 0 when a command returns a value, since `Cli.__call__` now returns None (`Cli.main` still returns the value)
 - Read quoted YAML strings as standard YAML, eg `"\n"` is a newline and `'\n'` a backslash and a `n`
+- With `__confit_serialization_origin__ = "first"`, an object whose class inherits from another registered class is now saved as its own class. Before, it was saved as the parent, eg edsnlp's `eds.extractive_qa` became an `eds.ner_crf` without its `questions`, because confit mistook the `super().__init__(...)` call for the user's call
+- With `__confit_serialization_origin__ = "first"`, an object built from a config is now saved with its params in the order of this config, while they used to follow the order of the constructor's signature
 
 ## v0.13.1 (2026-12-08)
 

@@ -351,16 +351,22 @@ class Registry(catalogue.Registry):
 
         save_params = save_params or {f"@{self.namespace[-1]}": name}
 
-        def invoke(func, params):
-            resolved = invoker(func, params) if invoker is not None else func(params)
-            params_to_save = {**save_params, **params}
-            for name in skip_save_params:
-                params_to_save.pop(name, None)
-            Config._store_resolved(resolved, params_to_save)
-            return resolved
-
         def wrap_and_register(fn: Callable[P, R]) -> Draftable[R, P]:
-            init = fn.__init__ if isinstance(fn, type) else fn
+            is_class = isinstance(fn, type)
+
+            def invoke(func, params):
+                resolved = (
+                    invoker(func, params) if invoker is not None else func(params)
+                )
+                params_to_save = {**save_params, **params}
+                for name in skip_save_params:
+                    params_to_save.pop(name, None)
+                Config._store_resolved(
+                    resolved, params_to_save, is_constructor=is_class
+                )
+                return resolved
+
+            init = fn.__init__ if is_class else fn
             # A class that keeps `object.__init__` takes no arguments, so there is
             # nothing to check
             if init is not object.__init__ and any(

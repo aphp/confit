@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.13.2.dev0 (2026-12-31)
 
 - Keep the `--` inside override values, eg `--command='["run.sh", "--seed=1"]'` used to give `["run.sh", "seed=1"]`
 - Allow overriding a section with a dash in its name, eg `--prepare-data.output_dir=x`
